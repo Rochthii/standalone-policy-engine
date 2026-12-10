@@ -51,6 +51,8 @@ Xác nhận đơn mua hàng là trường hợp thực nghiệm có amount, curr
 - NIST AI RMF [3] cung cấp bối cảnh quản trị rủi ro; OWASP [4] định hướng kiểm soát excessive agency. Viện dẫn các tài liệu này không đồng nghĩa đạt chứng nhận hay compliance.
 - XACML [5] giúp đối chiếu việc tách điểm quyết định và điểm thực thi. Cedar [6] là tham khảo về ngôn ngữ authorization; không kế thừa tuyên bố verification hoặc ưu thế hiệu năng của Cedar cho PDP này.
 - Zanzibar [7] là tham khảo về consistency của authorization. Đồ án không tái hiện kiến trúc phân tán hoặc quy mô triển khai của hệ thống đó.
+- Các chuẩn công nghiệp như OAuth 2.0 Rich Authorization Requests (RFC 9396) [12] và OpenID AuthZEN Authorization API 1.0 [13] cung cấp ngữ nghĩa mô tả tham số giao dịch và chuẩn hóa giao tiếp PEP–PDP, nhưng chưa tự giải quyết ràng buộc trạng thái bên trong CSDL ERP.
+- Các nghiên cứu AI-agent authorization giai đoạn 2025–2026 gồm ủy quyền có kiểm toán cho agent (South et al. [8]), Intent-Governed Access Control — IGAC (Zhu & Wang [9]), AID-Guard về đóng vòng trạng thái check-to-effect (Tong et al. [10]) và Execution-Bound Delegation Protocol — EBDP chống tráo tham số thực thi (Akarma et al. [11]). Đồ án bổ sung hướng tiếp cận ở ranh giới ORM/PostgreSQL của Odoo 17: dựng CBI từ bản ghi đã khóa, xử lý vòng đời phê duyệt 3 transaction, fence đồng bộ cross-DB và deferred deadline validation.
 - Cơ chế transaction, khóa, idempotency và SoD được sử dụng để đặc tả boundary Odoo/PostgreSQL. SAP chỉ xuất hiện trong phân tích khả năng áp dụng, không có tích hợp runtime.
 
 ### IV — Mục tiêu và ranh giới nghiên cứu
@@ -143,6 +145,18 @@ SAP không được coi là đã tương thích, đã chạy hoặc có hiệu q
 [6] Cutler, J. W., et al. Cedar: A New Language for Expressive, Fast, Safe, and Analyzable Authorization, OOPSLA 2024. [Extended version](https://arxiv.org/abs/2403.04651).
 
 [7] Pang, R., et al. Zanzibar: Google's Consistent, Global Authorization System, USENIX ATC 2019. [USENIX](https://www.usenix.org/conference/atc19/presentation/pang).
+
+[8] South, T., Marro, S. G., Hardjono, T., Mahari, R., Whitney, C. D., Greenwood, D., Chan, A., Pentland, A. Authenticated Delegation and Authorized AI Agents, arXiv:2501.09674, 2025. [arXiv:2501.09674](https://arxiv.org/abs/2501.09674).
+
+[9] Zhu, G., Wang, C. Intent-Governed Tool Authorization for AI Agents, arXiv:2606.22916, 2026. [arXiv:2606.22916](https://arxiv.org/abs/2606.22916).
+
+[10] Tong, Y., Dai, L., Guo, S. AID-Guard: Stateful Authorization for Delegated Agent Effects, arXiv:2608.21159, 2026. [arXiv:2608.21159](https://arxiv.org/abs/2608.21159).
+
+[11] Akarma, A., Ali, G., Syed, T. A., Jan, S., Arief, M. Execution-Bound Authorization for Delegated AI Agents, arXiv:2612.00103, 2026. [arXiv:2612.00103](https://arxiv.org/abs/2612.00103).
+
+[12] Lodderstedt, T., Richer, J., Campbell, B. OAuth 2.0 Rich Authorization Requests (RAR), IETF RFC 9396, 2023. [RFC 9396](https://datatracker.ietf.org/doc/html/rfc9396).
+
+[13] OpenID Foundation (AuthZEN Working Group). OpenID AuthZEN Authorization API 1.0. [OpenID AuthZEN](https://openid.net/specs/authorization-api-1_0.html).
 
 ### Xác nhận của bộ môn
 

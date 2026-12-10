@@ -67,6 +67,18 @@ Issuance lấy người duyệt từ Odoo `env.user` đã xác thực, kiểm tr
 
 Mô hình dùng proof/intent để ràng buộc **nội dung** quyền, và lock/fence/transaction để ràng buộc **thời điểm** quyền. Hash một request trước lúc gọi PDP không ngăn trạng thái ERP đổi trước commit; khóa một PO cũng không tự làm policy/revocation bên ngoài đứng yên. Bởi vậy đường cuối phải đọc lại PO và approval, lấy quyết định hiện hành, khóa các fence cần thiết và để DB kiểm tra expiry tại deferred boundary. Đổi lại, coarse authority epoch có thể tăng contention; chi phí này chưa được đo. Quy trình khôi phục publication thủ công chưa có kiểm chứng end-to-end. Những điểm này là điều kiện vận hành của thiết kế, không được bỏ khỏi phát biểu kết quả.
 
+### 3.8. Định vị so với các nghiên cứu cùng thời (2025–2026)
+
+Hướng nghiên cứu gắn quyền thực thi của tác tử AI với ý định và trạng thái giao dịch có sự hội tụ rõ nét trong năm 2025–2026:
+
+- **Authenticated Delegation and Authorized AI Agents** (Tobin South et al., `arXiv:2501.09674`, 01/2025 — [https://arxiv.org/abs/2501.09674](https://arxiv.org/abs/2501.09674)): Mở rộng OAuth 2.0/OIDC để biểu diễn chuỗi ủy quyền `human → agent` có kiểm toán; tương ứng với lớp bài toán danh tính và grant ở Mục 3.4.
+- **Intent-Governed Tool Authorization for AI Agents (IGAC)** (Genliang Zhu, Chu Wang, `arXiv:2606.22916`, 06/2026 — [https://arxiv.org/abs/2606.22916](https://arxiv.org/abs/2606.22916)): Dùng *intent certificate* ngắn hạn tại tầng server để thu hẹp phạm vi tool tĩnh và kiểm tra payload trước khi chạy.
+- **AID-Guard: Stateful Authorization for Delegated Agent Effects** (Yingzhe Tong, Leyu Dai, Songhui Guo, `arXiv:2608.21159`, 08/2026 — [https://arxiv.org/abs/2608.21159](https://arxiv.org/abs/2608.21159)): Xử lý tái kiểm tra tại thời điểm commit, hàng rào delivery fence và khôi phục/retry để tránh lặp tác động khi gọi tool.
+- **Execution-Bound Authorization for Delegated AI Agents (EBDP)** (Ali Akarma, Gohar Ali, Toqeer Ali Syed, Salman Jan, Mansur Arief, `arXiv:2612.00103`, 11–12/2026 — [https://arxiv.org/abs/2612.00103](https://arxiv.org/abs/2612.00103)): Định nghĩa *authorization-execution substitution attack* và đề xuất gateway xác minh single-use permit gắn SHA-256 của canonical call, policy version và revocation epoch (đánh giá trên AgentDojo).
+- **Chuẩn công nghiệp nền tảng:** **OAuth 2.0 Rich Authorization Requests (RAR)** ([IETF RFC 9396](https://datatracker.ietf.org/doc/html/rfc9396)) cho cấu trúc tham số giao dịch (`authorization_details`) và **OpenID AuthZEN Authorization API 1.0** ([OpenID Foundation](https://openid.net/specs/authorization-api-1_0.html)) cho giao thức `PEP ↔ PDP`.
+
+**Điểm khác biệt của đồ án:** Trong khi IGAC/EBDP/AuthZEN tập trung vào lớp **API gateway hoặc chuỗi ủy quyền đa chặng bên ngoài ứng dụng**, đồ án giữ phạm vi **1-hop** và đi sâu vào **ranh giới giao dịch CSDL của một ERP thật (Odoo 17 / PostgreSQL)**: tái dựng CBI từ bản ghi ORM/PostgreSQL đã khóa (không tin tham số từ agent), tách vòng đời phê duyệt 3 transaction không giữ lock khi chờ con người, ngăn phantom insert ở `REPEATABLE READ`, dùng fence cross-DB và kiểm tra hạn dùng ngay tại bước *PostgreSQL deferred commit validation*.
+
 ## Chương 4. Hiện thực trên Odoo 17 và Go PDP
 
 ### 4.1. Cấu trúc triển khai và ranh giới mã nguồn
