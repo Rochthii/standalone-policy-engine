@@ -1,5 +1,7 @@
 # Skill Catalog Audit & Redesign Plan
 
+> **CI triage update (2026-09-28):** `active-task-workflow` now requires job-by-job failure triage, distinguishes root diagnostics from wrappers and expected negative-path logs, reuses user-supplied evidence, bounds retries to transient dependency retrieval with integrity checks intact, and avoids overstating a passing rerun. Skill validation and scenario review are recorded in the changelog; no token-saving or root-cause-detection claim is made.
+
 > **EVAL-01 forward-test closure (2026-09-27):** `erp-testing` completed its bounded forward-test: 25 retained IDs have explicit composed-boundary anchors and persistent negative ERP oracles, with a clean 75-post-test gate and all independent-session runners passing. `active-task-workflow` guided grouping the remaining authority gap through implementation, focused checks, consolidated gate and one handoff; no token-saving measurement is claimed. Existing unrelated skill remediation statuses below are unchanged. Exact evidence and limitations remain in the EVAL-01 ledger.
 
 > **Workflow revision (2026-09-26):** `active-task-workflow` now batches related acceptance gaps, resumes from a compact checkpoint, reuses only valid unchanged evidence and separates acceptance from authorized Git publication. This workflow-only addition to the historical catalog below makes no implementation claim. Syntax validation and manual scenario review are recorded in the changelog; reduced token use has not been measured or behaviorally established on the next implementation task.

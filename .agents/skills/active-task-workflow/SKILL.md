@@ -1,6 +1,6 @@
 ---
 name: active-task-workflow
-description: Complete or resume the task in ACTIVE_TASK.md, batching related changes and verification without reopening finished work.
+description: Complete or resume the task in ACTIVE_TASK.md with scoped implementation, verification, and CI-failure triage without reopening finished work.
 ---
 
 # Active Task Workflow
@@ -41,6 +41,24 @@ questions, or work outside that file's declared scope.
   unchanged. On failure, diagnose and rerun the affected check first; rerun the
   gate if its inputs changed or its result is uncertain. Docs-only edits do not
   trigger Odoo/Docker tests unless they change executable inputs.
+- Triage failed workflow jobs independently. For each, record the failing job,
+  step, causal diagnostic, and propagated exit status; a `make` or
+  `subprocess.CalledProcessError` traceback identifies propagation, not
+  necessarily the underlying test failure.
+- An `ERROR` log can be an expected denial or deliberately triggered database
+  constraint in a negative test. Confirm the matching test expects it and check
+  the suite's per-test traceback/result before treating that log as the cause;
+  do not weaken the security invariant or remove the test to make CI green.
+- Reuse supplied screenshots, attachments, and excerpts. State what each one
+  establishes and ask only for the specific missing evidence, if any; never ask
+  the user to resend material already provided.
+- For a confirmed transient dependency-download or checksum-service transport
+  failure, a bounded retry of the install/fetch step may be appropriate. Keep
+  checksum/integrity verification enabled and let contract/test failures fail
+  normally; do not blanket-retry tests or use `continue-on-error`.
+- A passing rerun establishes that the gate passed on that rerun; it does not
+  identify the cause of an earlier non-reproducible test error. Record the run
+  and tested commit, and preserve that uncertainty in the handoff.
 - Keep command, result, tested revision or dirty-worktree scope and environment
   in the existing evidence artifact. Do not paste full logs into active status.
 
