@@ -64,4 +64,4 @@ migrate:
 	migrate -path db/migrations -database "$$DATABASE_URL" up
 
 docker:
-	docker compose -f tests/docker-compose.yml up -d postgres redis
+	docker compose -f tests/docker-compose.yml up -d db

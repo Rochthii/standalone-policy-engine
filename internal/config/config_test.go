@@ -75,9 +75,6 @@ func TestConfigRuntimeEnvironmentBindings(t *testing.T) {
 		"GRPC_MAX_RECEIVE_BYTES":              "4096",
 		"GRPC_MAX_SEND_BYTES":                 "8192",
 		"LISTEN_SOCKET_PATH":                  "/tmp/pdp.sock",
-		"USE_ZITI":                            "true",
-		"ZITI_IDENTITY_PATH":                  "/run/ziti/pdp.json",
-		"ZITI_SERVICE_NAME":                   "pdp-private-service",
 		"DATABASE_URL":                        "postgres://test:secret@db.internal:5432/pdp?sslmode=require",
 		"PDP_ERP_REVOCATION_DATABASE_URL":     "postgres://test:secret@db.internal:5432/odoo?sslmode=require",
 		"STORAGE_MODE":                        "edge",
@@ -124,8 +121,7 @@ func TestConfigRuntimeEnvironmentBindings(t *testing.T) {
 		cfg.Server.HTTPPort != 18080 || cfg.Server.GRPCPort != 15051 ||
 		cfg.Server.EvaluationTimeout != 250*time.Millisecond ||
 		cfg.Server.GRPCMaxReceiveBytes != 4096 || cfg.Server.GRPCMaxSendBytes != 8192 ||
-		cfg.Server.SocketPath != "/tmp/pdp.sock" || !cfg.Server.UseZiti ||
-		cfg.Server.ZitiIdentityPath != "/run/ziti/pdp.json" || cfg.Server.ZitiServiceName != "pdp-private-service" {
+		cfg.Server.SocketPath != "/tmp/pdp.sock" {
 		t.Fatalf("server/database environment binding mismatch: %+v", cfg)
 	}
 	if cfg.Engine.StorageMode != "edge" || cfg.Engine.BadgerDir != "/var/lib/pdp/badger" ||

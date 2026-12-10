@@ -2,7 +2,6 @@ package pdp
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"sync"
@@ -11,8 +10,6 @@ import (
 	"standalone-policy-engine/internal/engine"
 	"standalone-policy-engine/internal/parser"
 	"standalone-policy-engine/internal/storage"
-
-	"github.com/redis/go-redis/v9"
 )
 
 var (
@@ -21,12 +18,11 @@ var (
 )
 
 // EmbeddedPDP là instance PDP nhúng chạy trực tiếp bên trong không gian bộ nhớ của Microservice.
-// Mọi thao tác CheckPermission được thực hiện hoàn toàn trong RAM (Lock-Free, 0.29µs, Zero-Network).
+// Mọi thao tác CheckPermission được thực hiện hoàn toàn trong RAM (Lock-Free, Zero-Network).
 type EmbeddedPDP struct {
 	engine         *engine.Engine
 	storage        *storage.Storage
 	allowedTenants map[string]bool
-	redisClient    redis.UniversalClient
 	syncInterval   time.Duration
 	stopChan       chan struct{}
 	wg             sync.WaitGroup
@@ -52,7 +48,6 @@ func New(cfg Config) (*EmbeddedPDP, error) {
 		engine:         engine.NewEngine(),
 		storage:        cfg.Storage,
 		allowedTenants: allowedMap,
-		redisClient:    cfg.RedisClient,
 		syncInterval:   interval,
 		stopChan:       make(chan struct{}),
 	}
@@ -70,11 +65,6 @@ func New(cfg Config) (*EmbeddedPDP, error) {
 	// Khởi chạy background worker đồng bộ ngầm (hoàn toàn không block luồng chính)
 	p.wg.Add(1)
 	go p.syncLoop()
-
-	if p.redisClient != nil {
-		p.wg.Add(1)
-		go p.redisSubscriber()
-	}
 
 	return p, nil
 }
@@ -119,35 +109,6 @@ func (p *EmbeddedPDP) syncLoop() {
 				_ = p.syncTenant(ctx, tenantID)
 			}
 			cancel()
-		}
-	}
-}
-
-func (p *EmbeddedPDP) redisSubscriber() {
-	defer p.wg.Done()
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	pubsub := p.redisClient.Subscribe(ctx, "policy-updates")
-	defer pubsub.Close()
-
-	ch := pubsub.Channel()
-
-	for {
-		select {
-		case <-p.stopChan:
-			return
-		case msg, ok := <-ch:
-			if !ok {
-				return
-			}
-			var event engine.PolicyUpdateEvent
-			if err := json.Unmarshal([]byte(msg.Payload), &event); err == nil {
-				// Chỉ nạp nếu tenant nằm trong Whitelist
-				if p.allowedTenants[event.TenantID] {
-					_ = p.syncTenant(ctx, event.TenantID)
-				}
-			}
 		}
 	}
 }

@@ -16,8 +16,6 @@ import (
 	"standalone-policy-engine/internal/storage"
 	"syscall"
 	"time"
-
-	"github.com/openziti/sdk-golang/ziti"
 )
 
 func main() {
@@ -106,42 +104,11 @@ func main() {
 		log.Println("[PDP-Server] Khởi chạy Syncer đồng bộ cache nóng thành công.")
 	}
 
-	// 6. Khởi tạo net.Listener (TCP truyền thống, Unix Domain Socket hoặc Ziti Dark Service)
+	// 6. Khởi tạo net.Listener (TCP hoặc Unix Domain Socket)
 	var listener net.Listener
-	useZiti := cfg.Server.UseZiti
 	socketPath := cfg.Server.SocketPath
 
-	if useZiti {
-		identityPath := cfg.Server.ZitiIdentityPath
-		serviceName := cfg.Server.ZitiServiceName
-
-		log.Printf("[PDP-Server] Đang kết nối mạng ảo OpenZiti overlay bằng Identity: %s...", identityPath)
-		if _, err := os.Stat(identityPath); os.IsNotExist(err) {
-			log.Fatalf("[PDP-Server] Lỗi cấu hình Ziti: Không tìm thấy file identity tại %s", identityPath)
-		}
-
-		zCfg, err := ziti.NewConfigFromFile(identityPath)
-		if err != nil {
-			log.Fatalf("[PDP-Server] Load cấu hình Ziti thất bại: %v", err)
-		}
-
-		zCtx, err := ziti.NewContext(zCfg)
-		if err != nil {
-			log.Fatalf("[PDP-Server] Tạo Ziti Context thất bại: %v", err)
-		}
-		defer zCtx.Close()
-
-		if err := zCtx.Authenticate(); err != nil {
-			log.Fatalf("[PDP-Server] Xác thực Ziti Controller thất bại: %v", err)
-		}
-
-		log.Printf("[PDP-Server] Đang lắng nghe trên OpenZiti Dark Service: '%s'...", serviceName)
-		listener, err = zCtx.Listen(serviceName)
-		if err != nil {
-			log.Fatalf("[PDP-Server] Không thể lắng nghe trên Ziti service %s: %v", serviceName, err)
-		}
-		log.Println("[PDP-Server] PDP Dark Service đã khởi chạy thành công. Tất cả cổng TCP inbound công cộng đều được đóng!")
-	} else if socketPath != "" {
+	if socketPath != "" {
 		_ = os.Remove(socketPath)
 		var err error
 		listener, err = net.Listen("unix", socketPath)

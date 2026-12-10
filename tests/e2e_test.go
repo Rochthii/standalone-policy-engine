@@ -75,15 +75,15 @@ func TestE2E_DockerComposeFlow(t *testing.T) {
 
 func requireDockerE2E(t *testing.T) {
 	t.Helper()
+	if os.Getenv("REQUIRE_DOCKER_E2E") != "1" {
+		t.Skip("set REQUIRE_DOCKER_E2E=1 to run Docker Compose E2E flow")
+	}
 	if _, err := exec.LookPath("docker"); err == nil {
 		if err := exec.Command("docker", "info").Run(); err == nil {
 			return
 		}
 	}
-	if os.Getenv("REQUIRE_DOCKER_E2E") == "1" {
-		t.Fatal("Docker CLI and daemon are required for this E2E gate")
-	}
-	t.Skip("Docker CLI and daemon are unavailable")
+	t.Fatal("Docker CLI and daemon are required when REQUIRE_DOCKER_E2E=1")
 }
 
 func cleanupDockerE2E(t *testing.T) func() {

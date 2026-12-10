@@ -23,9 +23,6 @@ type ServerConfig struct {
 	HTTPPort            int
 	GRPCPort            int
 	SocketPath          string
-	UseZiti             bool
-	ZitiIdentityPath    string
-	ZitiServiceName     string
 	EvaluationTimeout   time.Duration
 	GRPCMaxReceiveBytes int
 	GRPCMaxSendBytes    int
@@ -161,9 +158,6 @@ func Load() (*Config, error) {
 			HTTPPort:            httpPort,
 			GRPCPort:            grpcPort,
 			SocketPath:          getEnv("LISTEN_SOCKET_PATH", ""),
-			UseZiti:             strings.EqualFold(getEnv("USE_ZITI", "false"), "true"),
-			ZitiIdentityPath:    getEnv("ZITI_IDENTITY_PATH", "docker/identities/pdp-dev.json"),
-			ZitiServiceName:     getEnv("ZITI_SERVICE_NAME", "policy-decision-service"),
 			EvaluationTimeout:   evaluationTimeout,
 			GRPCMaxReceiveBytes: grpcMaxReceiveBytes,
 			GRPCMaxSendBytes:    grpcMaxSendBytes,

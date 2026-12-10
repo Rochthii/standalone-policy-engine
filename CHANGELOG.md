@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased] - 2026-12-10: V2-CLEANUP-01 codebase hygiene and dependency pruning
+
+- Removed ~622 MB of untracked/ignored local artifacts (`.tmp-go-cache/`, root/bin `.exe` binaries, `scratch/`, `tmp/`, legacy spill log).
+- Removed misleading or stale V1 repository files without touching the read-only V1 proposal archive: fake root `main.go`, obsolete `deploy/` manifests (and its stale snippet in `docs/technical-spec/RUNBOOK_OPS.md`), duplicate AI guides (`CLAUDE.md`, `.agent/`), retired benchmark files (`benchmarks/`, `tests/baseline_odoo_orm_benchmark.py`), `scripts/generate_career_docs.py`, and stray unarchived `DE_CUONG_CHI_TIET_DO_AN_TOT_NGHIEP_CHUAN_KHOA_HOC_2026_09_11.docx`.
+- Moved `evidence/REVOCATION_DURABILITY_2026_09_13.md` to `docs/technical-spec/evidence/REVOCATION_DURABILITY_2026_09_13.md` so relative links in `PRODUCTION_READINESS_CHECKLIST.md` and `IMPLEMENTATION_TASK_BOARD.md` resolve cleanly.
+- Aligned `docs/technical-spec/AGENT_TOOLING_SPEC.md` to V2 invariants (`ALLOW + REQUIRE_HUMAN_APPROVAL`, hard `DENY`, authoritative locked CBI v1 minor-unit reconstruction, Proof V2), fixed the broken `docker` target in `Makefile`, and gated `TestE2E_DockerComposeFlow` behind `REQUIRE_DOCKER_E2E=1` (matching CI) so local `go test ./...` completes in seconds.
+- Removed unused `go-redis` support from `pkg/pdp` (and Redis entries from `.env.example`) and the out-of-scope OpenZiti listener branch from `cmd/pdp-server/main.go` and `internal/config`, reducing `go.mod` from 160 to 93 lines via `go mod tidy`.
+- Verified `go build ./...`, `go vet ./...`, `gofmt -l .`, `go test -count=1 ./...`, live Docker Compose `TestE2E_DockerComposeFlow` (`REQUIRE_DOCKER_E2E=1`, PASS in 81.20s), and Python PEP protocol/CBI V2 tests (14/14) + `compileall` + XML view parsing. No commit/push authorized.
+
+## [Unreleased] - 2026-09-28: CI failure triage guidance
+
+- Updated `active-task-workflow` to diagnose each failed CI job separately, distinguish root errors from wrapper exceptions and expected negative-test logs, reuse evidence already supplied, preserve integrity checks during bounded transient-download retries, and record non-reproduced failures without claiming their root cause is known. Skill validator and scenario review pass; no runtime behavior changed.
+
 ## [Unreleased] - 2026-09-28: CI rerun verified
 
 - Workflow run [#83](https://github.com/Rochthii/standalone-policy-engine/actions/runs/36442087221) for commit `a27d0bd` completed successfully: all 10 jobs passed, including Protobuf Contract and Real Odoo PostgreSQL gRPC E2E. The one-off Odoo error from run #82 did not recur; no Odoo code or test was changed. This rerun confirms the gate passed but does not identify the individual exception behind #82.

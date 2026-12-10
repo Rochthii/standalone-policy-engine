@@ -4,8 +4,6 @@ import (
 	"time"
 
 	"standalone-policy-engine/internal/storage"
-
-	"github.com/redis/go-redis/v9"
 )
 
 // Config chứa các thiết lập cấu hình khi khởi tạo In-Process Embedded PDP SDK.
@@ -19,7 +17,4 @@ type Config struct {
 
 	// SyncInterval là chu kỳ đồng bộ nền dự phòng (mặc định 10 giây).
 	SyncInterval time.Duration
-
-	// RedisClient kết nối Redis Pub/Sub để nhận sự kiện cập nhật nóng tức thì (tùy chọn).
-	RedisClient redis.UniversalClient
 }

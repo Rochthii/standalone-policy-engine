@@ -86,20 +86,8 @@ services:
       retries: 5
     restart: always
 
-  # --------------------------------------------------------------------------
-  # 4. Vector Telemetry Sidecar (Non-blocking UDS Datagram Log Shipper)
-  # --------------------------------------------------------------------------
-  vector:
-    image: timberio/vector:0.35.0-alpine
-    container_name: pdp-vector
-    volumes:
-      - vector-sock:/var/run/vector
-      - ./deploy/vector.yaml:/etc/vector/vector.yaml:ro
-    restart: always
-
 volumes:
   pgdata:
-  vector-sock:
   badger-data:
   audit-spill:
 ```
